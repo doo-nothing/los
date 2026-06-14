@@ -25,12 +25,14 @@
 //!
 //! ## Singing words
 //!
-//! `:set lyric ha ppy birth day to you …` (space- or hyphen-separated
-//! syllables) arms the lyric line. Each note-on advances the syllable
-//! cursor: the syllable's vowel becomes the formant target and its onset
-//! consonant fires a short articulation (a plosive burst, a fricative
-//! hiss, a nasal murmur, a glide). With no lyric set, vox is a playable
-//! vowel instrument and the `vowel` knob (or a patched cable) is in charge.
+//! `:set lyric happy birthday to you …` — plain English. The line is
+//! auto-syllabified (a singing heuristic: one syllable per vowel group,
+//! consonants by the maximal-onset rule, silent trailing 'e' dropped), and
+//! each note-on advances the syllable cursor: the syllable's vowel becomes
+//! the formant target and its onset consonant fires a short articulation (a
+//! plosive burst, a fricative hiss, a nasal murmur, a glide). Hyphenate a
+//! word to override the split (`for-ty`). With no lyric set, vox is a
+//! playable vowel instrument and the `vowel` knob (or a cable) is in charge.
 
 use std::io;
 use std::sync::{Arc, Mutex};
@@ -298,30 +300,151 @@ fn onset_of(cons: &str) -> Onset {
         'z' => Onset::Fricative { voiced: true, cf: 6000.0 },
         'v' => Onset::Fricative { voiced: true, cf: 2200.0 },
         'm' | 'n' => Onset::Nasal,
-        'l' | 'r' | 'w' | 'j' => Onset::Glide,
+        'l' | 'r' | 'w' | 'j' | 'y' => Onset::Glide,
         _ => Onset::None,
     }
 }
 
-/// Parse one syllable token ("ha", "ppy", "birth") into onset + vowel. The
-/// vowel is the first vowel letter found; a syllable with no vowel keeps the
-/// previous vowel by returning `None`.
+/// Parse one already-isolated syllable ("ha", "ppy", "birth") into onset +
+/// vowel — the hyphen escape hatch, where the author has done the splitting.
+/// The vowel is read as a spelling group (so "tu"→u, "dear"→ee); a token
+/// with no vowel returns `None`.
 fn parse_syllable(token: &str) -> Option<Syllable> {
     let split = token.find(|c| vowel_of(c).is_some())?;
     let (cons, rest) = token.split_at(split);
-    let vowel = rest.chars().find_map(vowel_of)?;
+    let group: String = rest.chars().take_while(|c| vowel_of(*c).is_some()).collect();
+    if group.is_empty() {
+        return None;
+    }
     Some(Syllable {
         onset: onset_of(cons),
-        vowel,
+        vowel: vowel_group_to_cardinal(&group),
     })
 }
 
-/// Parse a lyric line into its syllables. Syllables are separated by
-/// whitespace or hyphens; tokens with no vowel are skipped.
+/// Is `c` one of the five plain vowel letters (no `y`)?
+fn is_vowel_letter(c: char) -> bool {
+    matches!(c, 'a' | 'e' | 'i' | 'o' | 'u')
+}
+
+/// Map a vowel-group spelling ("ea", "oo", "ay", "o") to a cardinal vowel.
+/// English orthography is a swamp; these are the common digraphs, checked
+/// before falling back to the first vowel letter.
+fn vowel_group_to_cardinal(g: &str) -> Vowel {
+    if g.contains("oo") || g.contains("ou") || g.contains("ew") || g.contains("ue") || g.contains("ui") {
+        Vowel::U
+    } else if g.contains("ee") || g.contains("ea") || g.contains("ie") || g.contains("ey") {
+        Vowel::I
+    } else if g.contains("ai") || g.contains("ay") {
+        Vowel::E // the /eɪ/ of "day"
+    } else if g.contains("oa") || g.contains("oe") || g.contains("ow") {
+        Vowel::O
+    } else {
+        g.chars().find_map(vowel_of).unwrap_or(Vowel::A)
+    }
+}
+
+/// Split a plain-English word into sung syllables — one per vowel group,
+/// consonants assigned by the maximal-onset rule (so "happy" → hap·py) and
+/// a silent trailing 'e' dropped ("cake", "love"). A singing heuristic, not
+/// a pronunciation dictionary: a hyphen in the lyric overrides it.
+fn syllabify(word: &str) -> Vec<Syllable> {
+    let w: Vec<char> = word
+        .chars()
+        .filter(|c| c.is_ascii_alphabetic())
+        .map(|c| c.to_ascii_lowercase())
+        .collect();
+    let len = w.len();
+    if len == 0 {
+        return Vec::new();
+    }
+    // 'y' is a consonant glide when it opens a vowel (you, yes); else a vowel.
+    let vowel_at = |i: usize| -> bool {
+        let c = w[i];
+        if is_vowel_letter(c) {
+            return true;
+        }
+        if c == 'y' {
+            let next_vowel = i + 1 < len && is_vowel_letter(w[i + 1]);
+            let prev_vowel = i > 0 && is_vowel_letter(w[i - 1]);
+            // a consonant glide only when it opens a vowel from a non-vowel
+            return !next_vowel || prev_vowel;
+        }
+        false
+    };
+    // Vowel-group nuclei as [start, end) ranges.
+    let mut nuclei: Vec<(usize, usize)> = Vec::new();
+    let mut i = 0;
+    while i < len {
+        if vowel_at(i) {
+            let start = i;
+            while i < len && vowel_at(i) {
+                i += 1;
+            }
+            nuclei.push((start, i));
+        } else {
+            i += 1;
+        }
+    }
+    if nuclei.is_empty() {
+        return Vec::new();
+    }
+    // Drop a silent final 'e' when another nucleus precedes it.
+    if nuclei.len() > 1 {
+        if let Some(&(s, e)) = nuclei.last() {
+            if e == len && e - s == 1 && w[s] == 'e' {
+                nuclei.pop();
+            }
+        }
+    }
+    let mut out = Vec::with_capacity(nuclei.len());
+    let mut k = 0;
+    while k < nuclei.len() {
+        let (vs, ve) = nuclei[k];
+        // Onset: leading consonants for the first nucleus, else the
+        // consonant just before the vowel (keeping a trailing digraph).
+        let onset: String = if k == 0 {
+            w[..vs].iter().collect()
+        } else {
+            let cluster = &w[nuclei[k - 1].1..vs];
+            match cluster.last() {
+                None => String::new(),
+                Some(&last) => {
+                    let last2: String = cluster.iter().rev().take(2).rev().collect();
+                    if matches!(last2.as_str(), "sh" | "ch" | "th" | "ph" | "wh") {
+                        last2
+                    } else {
+                        last.to_string()
+                    }
+                }
+            }
+        };
+        let group: String = w[vs..ve].iter().collect();
+        out.push(Syllable {
+            onset: onset_of(&onset),
+            vowel: vowel_group_to_cardinal(&group),
+        });
+        k += 1;
+    }
+    out
+}
+
+/// Parse a lyric line into syllables. Words are separated by whitespace and
+/// each is auto-syllabified, so plain English works ("happy birthday to
+/// you"). A word written with hyphens is taken as the author's own split
+/// ("ba-na-na", "for-ty"), bypassing the heuristic.
 fn parse_lyric(line: &str) -> Vec<Syllable> {
-    line.split(|c: char| c.is_whitespace() || c == '-')
-        .filter(|t| !t.is_empty())
-        .filter_map(parse_syllable)
+    line.split_whitespace()
+        .flat_map(|word| {
+            if word.contains('-') {
+                word.split('-')
+                    .filter(|t| !t.is_empty())
+                    .filter_map(parse_syllable)
+                    .collect::<Vec<_>>()
+            } else {
+                syllabify(word)
+            }
+        })
         .collect()
 }
 
@@ -1053,7 +1176,7 @@ fn draw_ui(
                 lines.push(Line::from(spans));
             }
             _ => lines.push(Line::from(Span::styled(
-                "  ♪ (no lyric — :set lyric ha ppy birth day to you)".to_string(),
+                "  ♪ (no lyric — :set lyric happy birthday to you)".to_string(),
                 theme::dim(),
             ))),
         }
@@ -1071,7 +1194,7 @@ fn draw_ui(
                 Line::from("  h/l        Adjust (H/L coarse, counts)"),
                 Line::from("  0          Reset param / clear a binding"),
                 Line::from("  @          Bind a source · x unbinds"),
-                Line::from("  :set lyric ha ppy birth day to you"),
+                Line::from("  :set lyric happy birthday to you"),
                 Line::from("  u / ^r     Undo / redo · ^s save"),
                 Line::from("  :w/:e/:q   Patches / quit · Space transport"),
                 Line::from(""),
@@ -1594,11 +1717,59 @@ mod tests {
 
     #[test]
     fn lyric_splits_on_space_and_hyphen() {
+        // hyphens are the author's own split; "day" → /eɪ/ ≈ e
         let syls = parse_lyric("ha-ppy birth day");
         assert_eq!(syls.len(), 4);
         assert_eq!(syls[0].vowel, Vowel::A);
-        assert_eq!(syls[3].vowel, Vowel::A);
+        assert_eq!(syls[3].vowel, Vowel::E);
         assert!(parse_lyric("   ").is_empty());
+    }
+
+    #[test]
+    fn syllabifier_splits_plain_english() {
+        // counts: the singer needs one syllable per note
+        assert_eq!(syllabify("happy").len(), 2, "hap·py");
+        assert_eq!(syllabify("birthday").len(), 2, "birth·day");
+        assert_eq!(syllabify("forty").len(), 2, "for·ty");
+        assert_eq!(syllabify("to").len(), 1);
+        assert_eq!(syllabify("you").len(), 1);
+        assert_eq!(syllabify("cake").len(), 1, "silent final e");
+        assert_eq!(syllabify("banana").len(), 3);
+
+        // "happy" → hap (a) · py (i), with a stop onset on the second
+        let happy = syllabify("happy");
+        assert_eq!(happy[0].vowel, Vowel::A);
+        assert_eq!(happy[1].vowel, Vowel::I);
+        assert_eq!(happy[1].onset, Onset::Plosive { voiced: false });
+        // "you" → glide onset + oo vowel
+        let you = syllabify("you");
+        assert_eq!(you[0].onset, Onset::Glide);
+        assert_eq!(you[0].vowel, Vowel::U);
+        // "dear" → ee vowel
+        assert_eq!(syllabify("dear")[0].vowel, Vowel::I);
+    }
+
+    #[test]
+    fn plain_english_happy_birthday_aligns() {
+        // the song's 25 notes need 25 syllables from plain English
+        let line = "happy birthday to you happy birthday to you \
+                    happy birthday dear Tube happy birthday to you";
+        // (Tube is one syllable) → 6 + 6 + 6 + 6 = 24, swap the name to
+        // check the two-syllable case lands 25 as the score expects.
+        assert_eq!(parse_lyric(line).len(), 24);
+        let forty = "happy birthday to you happy birthday to you \
+                     happy birthday dear forty happy birthday to you";
+        assert_eq!(parse_lyric(forty).len(), 25);
+    }
+
+    #[test]
+    fn vowel_groups_map_common_digraphs() {
+        assert_eq!(vowel_group_to_cardinal("oo"), Vowel::U);
+        assert_eq!(vowel_group_to_cardinal("ou"), Vowel::U);
+        assert_eq!(vowel_group_to_cardinal("ea"), Vowel::I);
+        assert_eq!(vowel_group_to_cardinal("ay"), Vowel::E);
+        assert_eq!(vowel_group_to_cardinal("oa"), Vowel::O);
+        assert_eq!(vowel_group_to_cardinal("a"), Vowel::A);
     }
 
     #[test]
@@ -1717,7 +1888,7 @@ mod tests {
         let mut h = crate::undo::ParamHistory::default();
         assert!(ex_set(&mut s, &mut h, "vowel", "0.5").starts_with("vowel ="));
         assert!((s.vowel - 0.5).abs() < 1e-6);
-        let msg = ex_set(&mut s, &mut h, "lyric", "ha ppy birth day");
+        let msg = ex_set(&mut s, &mut h, "lyric", "happy birthday");
         assert!(msg.contains("4 syllables"), "got {}", msg);
         assert_eq!(s.syllables.len(), 4);
         assert_eq!(ex_set(&mut s, &mut h, "lyric", ""), "lyric cleared");

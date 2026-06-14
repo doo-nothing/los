@@ -170,7 +170,8 @@ breath = 0.22        # a little aspiration
 tract = 1.05         # a touch of body
 level = 0.85
 notes_src = "sequencer/0/t1"
-lyric = "ha pi ber da tu yu ha pi ber da tu yu ha pi ber da di for ti ha pi ber da tu yu"
+# plain English — vox auto-syllabifies (25 syllables = 25 melody notes)
+lyric = "happy birthday to you happy birthday to you happy birthday dear forty happy birthday to you"
 
 # ── the mixer: owns the audio device and the clock ───────────────────
 [[windows.panes]]

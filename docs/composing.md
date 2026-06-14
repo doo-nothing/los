@@ -239,12 +239,14 @@ lpg ≈ 0.35. Required cables: `amp_src` (an envelope channel) and
 `vowel` 0–1 morphs a→e→i→o→u, `tract` 0.6–1.6 scales the formants
 (size/"gender"), `vibrato`/`breath`/`level` 0–1. Bind `notes_src` to a
 sequencer track for the melody. The trick: set a `lyric` line of
-space- or hyphen-separated (phonetic) syllables — `"ha pi ber da tu yu"`
-— and it advances one syllable per note, shaping each vowel and
-articulating the leading consonant, so the melody comes out as words.
-Spell phonetically for clean vowels (`tu`/`yu` not `to`/`you`). Notes
-carry their length as trailing rest steps; the voice's release tail
-sings them out. Worked example: [examples/happy-birthday.toml](../examples/happy-birthday.toml).
+**plain English** — `"happy birthday to you"` — and it auto-syllabifies,
+advancing one syllable per note while shaping each vowel and articulating
+the leading consonant, so the melody comes out as words. The syllabifier
+is a singing heuristic (vowel-group count + maximal onset), so confirm
+its count matches your notes (`:set lyric …` reports the syllable count);
+when a word splits wrong, hyphenate it yourself to override (`"ba-na-na"`,
+`"for-ty"`). Notes carry their length as trailing rest steps; the voice's
+release tail sings them out. Worked example: [examples/happy-birthday.toml](../examples/happy-birthday.toml).
 Its amp envelope is a source (`vox/N/env`).
 
 **swarm** (CS-80-ish brass): one track becomes chords — seven detuned

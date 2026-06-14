@@ -245,9 +245,10 @@ The formant singing voice. Pure doctrine on the param list:
 (on the `notes` row, clears the binding) · `@` bind (value rows to a
 modbus source; the `notes` row to a sequencer track), `x` unbind ·
 `u`/`Ctrl-r` · `:set pitch|vowel|tract|vibrato|breath|level <v>` · `:`
-patches · `?` · Space · mouse. The one extra: `:set lyric <syllables>`
-(space/hyphen-separated; empty clears) arms the lyric line — each note
-sings the next syllable. Its amp envelope publishes as `vox/N/env`. All ✅
+patches · `?` · Space · mouse. The one extra: `:set lyric <words>` arms
+the lyric line in plain English — vox auto-syllabifies and each note
+sings the next syllable (hyphenate a word to override the split; empty
+clears). Its amp envelope publishes as `vox/N/env`. All ✅
 ### Swarm
 The CS-80-flavored brass voice (seven detuned saws → resonant ladder,
 three of them stacked as a chord). Vertical list, pure doctrine:
