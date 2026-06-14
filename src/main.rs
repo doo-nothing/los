@@ -16,7 +16,7 @@ use los::{
     wasp,
     state,
     swarm,
-    tape, template, tone, voice,
+    tape, template, tone, voice, vox,
 };
 
 /// `los ctl <action>` — control the global transport from any shell
@@ -95,6 +95,7 @@ fn usage() {
     eprintln!("  envelope           Envelope generator (Maths-inspired, 4 channels)");
     eprintln!("  tone [freq]        Test tone generator (for testing)");
     eprintln!("  template           Worked example module (LFO + drone) — read the source!");
+    eprintln!("  vox                Formant singing voice (vowels + a lyric line)");
     eprintln!("  delay              8-tap time domain processor (fx: patch a source into it)");
     eprintln!("  filterbank         16-band spectral processor (fx, 296e-style)");
     eprintln!("  tape               6-track tape deck (record window; Tascam x OP-1)");
@@ -140,6 +141,7 @@ fn dispatch_module(name: &str, instance: usize) -> Result<()> {
         "envelope" => envelope::run(instance),
         "tone" => tone::run(440.0, instance),
         "template" => template::run(instance),
+        "vox" => vox::run(instance),
         "delay" => delay::run(instance),
         "filterbank" => filterbank::run(instance),
         "tape" => tape::run(instance),

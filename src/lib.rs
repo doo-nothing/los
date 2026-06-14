@@ -41,7 +41,7 @@ pub use modules::{
     sampler, tides,
     scope, marbles, sequencer, stages, streams, swarm, tape, wasp,
     template,
-    tone, voice,
+    tone, voice, vox,
 };
 pub use session::{layout, song, state, tmux, validate};
 pub use ui::{excmd, keys, picker, theme, undo};

@@ -1,0 +1,178 @@
+# happy-birthday.toml — Happy Birthday, *sung* by the vox formant module.
+#
+# A new module ships with this song: `vox` is a source-filter singing
+# voice (modules/vox.rs). One sequencer track carries the melody; vox is
+# bound to it and holds the lyric line, advancing one syllable per note —
+# so the plain melody comes out as words. Each note is one active step and
+# its length is the trailing rests (vox's release tail sings them out).
+#
+# Render it (realtime + audible, one pass ~16s):
+#   los check  examples/happy-birthday.toml
+#   los render examples/happy-birthday.toml hb.wav --secs 16 --tail 2
+#
+# Happy 40th, Tube. 🎂
+
+[meta]
+name = "happy-birthday"
+created = ""
+format = 2
+
+[[windows]]
+name = "modules"
+
+# ── the sequencer: the melody on track 1, in F major ─────────────────
+[[windows.panes]]
+module = "sequencer"
+instance = 0
+
+[windows.panes.patch_inline]
+bpm = 96.0
+playing = false
+lane = ["a", "", "", "", "", "", ""]
+lane_len = 7
+
+[[windows.panes.patch_inline.tracks]]
+length = 112
+swing = 50
+humanize = 1.0
+root = 65            # F4 — informational; notes are absolute MIDI (no scale snap)
+steps = [
+  { active = true,  note = 60, velocity = 92 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 80 },
+  { active = true,  note = 62, velocity = 100 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 96 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 65, velocity = 104 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 64, velocity = 96 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 92 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 80 },
+  { active = true,  note = 62, velocity = 100 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 96 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 67, velocity = 104 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 65, velocity = 96 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 92 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 60, velocity = 80 },
+  { active = true,  note = 72, velocity = 108 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 69, velocity = 100 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 65, velocity = 100 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 64, velocity = 92 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 62, velocity = 96 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 70, velocity = 100 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 70, velocity = 86 },
+  { active = true,  note = 69, velocity = 104 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 65, velocity = 100 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 67, velocity = 104 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = true,  note = 65, velocity = 96 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+  { active = false, note = 60, velocity = 80 },
+]
+
+[[windows.panes.patch_inline.macros]]
+id = "a"
+cmds = [
+  { switch_pattern = { track = 0, slot = 0 } },
+  { set_bpm = { bpm = 96.0 } },
+]
+
+# ── the singer ───────────────────────────────────────────────────────
+[[windows.panes]]
+module = "vox"
+instance = 0
+
+[windows.panes.patch_inline]
+format = 2
+vibrato = 0.4        # a singer's wobble
+breath = 0.22        # a little aspiration
+tract = 1.05         # a touch of body
+level = 0.85
+notes_src = "sequencer/0/t1"
+lyric = "ha pi ber da tu yu ha pi ber da tu yu ha pi ber da di for ti ha pi ber da tu yu"
+
+# ── the mixer: owns the audio device and the clock ───────────────────
+[[windows.panes]]
+module = "mixer"
+instance = 0

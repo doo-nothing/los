@@ -440,6 +440,40 @@ pub struct TemplateParams {
     pub level_src: Option<String>,
 }
 
+/// The vox module's params (modules/vox.rs — the formant singing voice).
+/// Same conventions as every params struct: every field `Option`/defaulted
+/// so older saves load; bindings serialize as source-address strings; the
+/// `lyric` line round-trips so a sung patch reloads with its words.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct VoxParams {
+    #[serde(default)]
+    pub format: u32,
+    pub pitch: Option<f32>,
+    pub vowel: Option<f32>,
+    pub tract: Option<f32>,
+    pub vibrato: Option<f32>,
+    pub breath: Option<f32>,
+    pub level: Option<f32>,
+    /// The lyric line (space/hyphen-separated syllables), or absent.
+    #[serde(default)]
+    pub lyric: Option<String>,
+    #[serde(default)]
+    pub pitch_src: Option<String>,
+    #[serde(default)]
+    pub vowel_src: Option<String>,
+    #[serde(default)]
+    pub tract_src: Option<String>,
+    #[serde(default)]
+    pub vibrato_src: Option<String>,
+    #[serde(default)]
+    pub breath_src: Option<String>,
+    #[serde(default)]
+    pub level_src: Option<String>,
+    /// Note-source binding ("sequencer/0/t1"); absent = all tracks.
+    #[serde(default)]
+    pub notes_src: Option<String>,
+}
+
 /// One DLD channel (modules/dld) — the 4ms-style looping delay.
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct DldChannelParams {

@@ -589,6 +589,7 @@ by a trait or framework. The sections below describe what each phase must do and
 | envelope  | —                           | Open prod + consumer| —                  | Create (write ch 0-7) | Register  |
 | scope     | Open `/los_mix_in` (peek)   | —                   | —                  | Open (read all)       | Register  |
 | template  | Create `/los_audio_template_N` | —                | Open (play/pause)  | Open (write 1 ch)     | Register  |
+| vox       | Create `/los_audio_vox_N`   | Open consumer (notes)| Open (read rate)  | Open (write 1 ch: env)| Register  |
 | delay     | Create `/los_audio_delay_N`; consumes one claimed ring | — | Open (play/pause) | Open (write 9 ch) | Register + publish_input |
 | filterbank| Create `/los_audio_filterbank_N`; consumes one claimed ring | — | Open (play/pause) | Open (write 16 ch) | Register + publish_input |
 | swarm     | Create `/los_audio_swarm_N` | Open consumer 7−N   | Open (read rate)   | Open (write 1 ch: swl)| Register  |

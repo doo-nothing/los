@@ -50,6 +50,7 @@ pub fn output_labels(module: &str) -> &'static [&'static str] {
         "template" => &["lfo"],
         "swarm" => &["swl"],
         "dld" => &["clk", "lpa", "lpb"],
+        "vox" => &["env"],
         "sampler" => &["env"],
         "wasp" => &["env"],
         "dpo" => &["lfo"],
