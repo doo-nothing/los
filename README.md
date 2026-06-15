@@ -49,6 +49,7 @@ First five minutes: [docs/tour.md](docs/tour.md) · every key:
 | **sequencer** | 8 tracks × up to 128 steps × 8 pattern slots, Euclidean rhythms, probability, cycle modes, scales (microtonal, `.scl` import), per-step mod cables, macros + a macro lane — [the full tour](docs/sequencer.md) |
 | **voice** (`sto`) | STO-style osc: waveshaping, sub, FM, vactrol-ish low-pass gate |
 | **swarm** | CS-80-flavored brass pad: 7 detuned saws, ladder filter, chords |
+| **vox** | Formant singing voice: glottal source through a morphing formant bank, vibrato, breath — bind a sequencer track and give it a lyric line and it sings the words ([examples/happy-birthday.toml](examples/happy-birthday.toml)) |
 | **elements** | Mutable Instruments Elements port: bow/blow/strike into a modal resonator |
 | **rings** | Mutable Instruments Rings port: modal/sympathetic/string/FM resonator + the string-synth easter egg |
 | **dpo** | Make Noise DPO-style complex oscillator: FM, sync, fold, strike |

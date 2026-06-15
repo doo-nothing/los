@@ -34,7 +34,8 @@ use crate::state::{
     StepParam,
     StreamsParams,
     SwarmParams,
-    TapeParams, TemplateParams, TidesParams, TrackMode, VoiceParams, WarpsParams, WaspParams, STATE_FORMAT,
+    TapeParams, TemplateParams, TidesParams, TrackMode, VoiceParams, VoxParams, WarpsParams,
+    WaspParams, STATE_FORMAT,
 };
 use crate::theory;
 
@@ -252,6 +253,11 @@ fn validate_session(st: &SessionState, r: &mut Report) {
             "template" => {
                 if let Some(p) = decode::<TemplateParams>(value, &loc, r) {
                     check_template(&p, &loc, &declared, r);
+                }
+            }
+            "vox" => {
+                if let Some(p) = decode::<VoxParams>(value, &loc, r) {
+                    check_vox(&p, &loc, &declared, r, &mut pending);
                 }
             }
             "scope" => {
@@ -2093,6 +2099,42 @@ fn check_template(
     }
 }
 
+/// Vox (vox.rs): vowel/vibrato/breath/level in 0–1, pitch in Hz, tract a
+/// vocal-tract scale; bindings and the note source.
+fn check_vox(
+    p: &VoxParams,
+    loc: &str,
+    declared: &BTreeSet<(String, usize)>,
+    r: &mut Report,
+    pending: &mut Vec<PendingTrackRef>,
+) {
+    range01(p.vowel, "vowel", loc, r);
+    range01(p.vibrato, "vibrato", loc, r);
+    range01(p.breath, "breath", loc, r);
+    range01(p.level, "level", loc, r);
+    if let Some(v) = p.pitch {
+        if !(55.0..=880.0).contains(&v) {
+            r.error(loc, format!("pitch {v} is out of range 55–880 Hz"));
+        }
+    }
+    if let Some(v) = p.tract {
+        if !(0.6..=1.6).contains(&v) {
+            r.error(loc, format!("tract {v} is out of range 0.6–1.6"));
+        }
+    }
+    for (field, src) in [
+        ("pitch_src", &p.pitch_src),
+        ("vowel_src", &p.vowel_src),
+        ("tract_src", &p.tract_src),
+        ("vibrato_src", &p.vibrato_src),
+        ("breath_src", &p.breath_src),
+        ("level_src", &p.level_src),
+    ] {
+        check_src(src, field, loc, declared, r);
+    }
+    check_notes_src(&p.notes_src, loc, declared, r, pending);
+}
+
 // ── shared field checks ──────────────────────────────────────────────────────
 
 fn range01(v: Option<f32>, field: &str, loc: &str, r: &mut Report) {
@@ -2104,22 +2146,23 @@ fn range01(v: Option<f32>, field: &str, loc: &str, r: &mut Report) {
 }
 
 /// Modules that publish modulation outputs ([`output_labels`]).
-const SOURCE_MODULES: [&str; 6] = [
+const SOURCE_MODULES: [&str; 7] = [
     "sequencer",
     "envelope",
     "template",
+    "vox",
     "swarm",
     "delay",
     "filterbank",
 ];
 
 /// Modules that publish audio rings an fx/tape input can claim.
-const AUDIO_MODULES: [&str; 20] =
-    ["voice", "swarm", "tone", "template", "delay", "filterbank", "dld", "sampler", "wasp", "dpo", "elements", "rings", "tides", "peaks", "edges", "streams", "warps", "braids", "clouds", "plaits"];
+const AUDIO_MODULES: [&str; 21] =
+    ["voice", "vox", "swarm", "tone", "template", "delay", "filterbank", "dld", "sampler", "wasp", "dpo", "elements", "rings", "tides", "peaks", "edges", "streams", "warps", "braids", "clouds", "plaits"];
 
 /// Canonical module names, for misspelled-pane suggestions.
-const MODULE_NAMES: [&str; 33] =
-    ["sequencer", "voice", "mixer", "scope", "envelope", "badge", "tone", "template", "delay", "filterbank", "tape", "swarm", "conductor", "dld", "sampler", "wasp", "dpo", "lfo", "elements", "rings", "tides", "peaks", "branches", "grids", "edges", "frames", "streams", "stages", "marbles", "warps", "braids", "clouds", "plaits"];
+const MODULE_NAMES: [&str; 34] =
+    ["sequencer", "voice", "vox", "mixer", "scope", "envelope", "badge", "tone", "template", "delay", "filterbank", "tape", "swarm", "conductor", "dld", "sampler", "wasp", "dpo", "lfo", "elements", "rings", "tides", "peaks", "branches", "grids", "edges", "frames", "streams", "stages", "marbles", "warps", "braids", "clouds", "plaits"];
 
 /// An optional `*_src` field: grammar, known output, declared instance.
 /// Returns the parsed address so callers can queue cross-module checks.

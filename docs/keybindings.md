@@ -239,6 +239,16 @@ The worked example module (an LFO you can hear — see
 unbind · `u`/`Ctrl-r` · `:set rate|shape|depth|pitch|level|polar <v>` ·
 `:` patches · `?` · mouse wheel/click. Its LFO publishes as
 `template/N/lfo`. All ✅
+### Vox
+The formant singing voice. Pure doctrine on the param list:
+`j/k` select · `h/l` adjust · `H/L` coarse · counts · `gg/G` · `0` reset
+(on the `notes` row, clears the binding) · `@` bind (value rows to a
+modbus source; the `notes` row to a sequencer track), `x` unbind ·
+`u`/`Ctrl-r` · `:set pitch|vowel|tract|vibrato|breath|level <v>` · `:`
+patches · `?` · Space · mouse. The one extra: `:set lyric <words>` arms
+the lyric line in plain English — vox auto-syllabifies and each note
+sings the next syllable (hyphenate a word to override the split; empty
+clears). Its amp envelope publishes as `vox/N/env`. All ✅
 ### Swarm
 The CS-80-flavored brass voice (seven detuned saws → resonant ladder,
 three of them stacked as a chord). Vertical list, pure doctrine:

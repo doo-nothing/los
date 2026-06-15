@@ -50,3 +50,4 @@ pub mod swarm;
 pub mod template;
 pub mod tone;
 pub mod voice;
+pub mod vox;

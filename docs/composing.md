@@ -235,6 +235,20 @@ melody: shape ≈ 0.35, lpg ≈ 0.55. Heavy bass: shape ≈ 0.1, sub ≈ 0.85,
 lpg ≈ 0.35. Required cables: `amp_src` (an envelope channel) and
 `notes_src` (a sequencer track).
 
+**vox** (formant singer): a source–filter voice that sings vowels.
+`vowel` 0–1 morphs a→e→i→o→u, `tract` 0.6–1.6 scales the formants
+(size/"gender"), `vibrato`/`breath`/`level` 0–1. Bind `notes_src` to a
+sequencer track for the melody. The trick: set a `lyric` line of
+**plain English** — `"happy birthday to you"` — and it auto-syllabifies,
+advancing one syllable per note while shaping each vowel and articulating
+the leading consonant, so the melody comes out as words. The syllabifier
+is a singing heuristic (vowel-group count + maximal onset), so confirm
+its count matches your notes (`:set lyric …` reports the syllable count);
+when a word splits wrong, hyphenate it yourself to override (`"ba-na-na"`,
+`"for-ty"`). Notes carry their length as trailing rest steps; the voice's
+release tail sings them out. Worked example: [examples/happy-birthday.toml](../examples/happy-birthday.toml).
+Its amp envelope is a source (`vox/N/env`).
+
 **swarm** (CS-80-ish brass): one track becomes chords — seven detuned
 saws through a swelling ladder. `chord` ∈ uni, oct, 5th, sus4, min,
 maj, min7, maj7; knobs `detune`/`cutoff`/`res`/`swell`/`glide` 0–1; its
@@ -565,6 +579,7 @@ Sources:
 | `clouds/N/` | `level` (the output follower) |
 | `plaits/N/` | `aux` (the engine's secondary output) |
 | `template/N/` | `lfo` |
+| `vox/N/` | `env` (the amp envelope follower) |
 
 Audio `input` fields are 2-segment: a producing module (`voice`,
 `swarm`, `tone`, `template`, `delay`, `filterbank`, `streams`, `warps`, `clouds`) or a mixer virtual
