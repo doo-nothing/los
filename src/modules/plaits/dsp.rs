@@ -5893,7 +5893,7 @@ mod tests {
         // warm up then measure crossings
         osc.render(0.00545, 0.5, 0.0, &mut out);
         let zc = out.windows(2).filter(|w| (w[0] >= 0.0) != (w[1] >= 0.0)).count();
-        assert!(zc >= 2 && zc <= 12, "saw has a few crossings: {zc}");
+        assert!((2..=12).contains(&zc), "saw has a few crossings: {zc}");
         assert!(out.iter().all(|v| v.is_finite() && v.abs() <= 2.0));
     }
 
