@@ -1392,11 +1392,6 @@ fn ex_set(
 // ── tests ──────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
-mod probe {
-    include!("/tmp/swarm_probe.rs");
-}
-
-#[cfg(test)]
 mod tests {
     use super::*;
 
