@@ -1,0 +1,160 @@
+# babble-garden.toml — Marbles babbling nonsense through the vox singing
+# voice, over a cute music-box melody and a simple kick/hat groove.
+#
+# Marbles is the brain: its stochastic t-gates fire random, scale-quantized
+# notes. t1 triggers the vox voice — each random note advances one nonsense
+# syllable, so it chatters like a happy little creature; t2 is a steady kick,
+# t3 a stochastic hi-hat. Déjà-vu locks the randomness into a repeating
+# groove instead of pure chaos. The melody is a deliberate sequencer track.
+# A marbles CV (x3) wobbles vox's vocal-tract size, so the babble keeps
+# changing character — now squeaky, now round.
+#
+#   los check  examples/babble-garden.toml
+#   los render examples/babble-garden.toml babble.wav --secs 20 --tail 2
+
+[meta]
+name = "babble-garden"
+created = ""
+format = 2
+
+[[windows]]
+name = "modules"
+
+# ── the sequencer: the transport + the cute music-box melody ──────────
+[[windows.panes]]
+module = "sequencer"
+instance = 0
+
+[windows.panes.patch_inline]
+bpm = 88.0
+playing = false       # los render starts the transport itself
+lane = ["a", ""]
+lane_len = 2          # a gentle 2-bar phrase that loops
+
+# Track 1 (sequencer/0/t1): the melody — sparse, sweet, C major.
+[[windows.panes.patch_inline.tracks]]
+length = 32
+swing = 54
+humanize = 1.5
+scale = "major"
+root = 60             # C4
+steps = [
+  { active = true,  note = 72, velocity = 80 },   # C5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 74, velocity = 70 },   # D5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 76, velocity = 85 },   # E5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 79, velocity = 74 },   # G5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 76, velocity = 80 },   # E5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 74, velocity = 70 },   # D5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 72, velocity = 82 },   # C5
+  { active = false, note = 60, velocity = 0 },
+  { active = false, note = 60, velocity = 0 },
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 69, velocity = 78 },   # A4
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 72, velocity = 72 },   # C5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 74, velocity = 80 },   # D5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 76, velocity = 74 },   # E5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 74, velocity = 78 },   # D5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 72, velocity = 70 },   # C5
+  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 67, velocity = 76 },   # G4
+  { active = false, note = 60, velocity = 0 },
+  { active = false, note = 60, velocity = 0 },
+  { active = false, note = 60, velocity = 0 },
+]
+
+# the lane fires this at the bar line: play track 0's pattern, set the tempo
+[[windows.panes.patch_inline.macros]]
+id = "a"
+cmds = [
+  { switch_pattern = { track = 0, slot = 0 } },
+  { set_bpm = { bpm = 88.0 } },
+]
+
+# ── marbles: the stochastic brain (gates + scale-quantized pitches) ───
+[[windows.panes]]
+module = "marbles"
+instance = 0
+
+[windows.panes.patch_inline]
+format = 2
+t_model = "three_states"   # sparse/medium/dense rhythm states
+t_range = "0.25x"          # relaxed grid (~8th-note pulse)
+t_bias = 0.5
+t_jitter = 0.1
+t_pw = 0.4
+x_spread = 0.5
+x_bias = 0.5
+x_steps = 0.9              # quantize CV → notes (not smooth glide)
+x_deja_vu = 0.55           # lock the randomness into a repeating groove
+x_length = 8
+x_scale = "major"          # random pitches stay sweet
+y_spread = 0.4
+y_steps = 0.8
+y_div = "4"
+
+# ── vox: the babbling voice (random rhythm + pitch + nonsense lyric) ──
+[[windows.panes]]
+module = "vox"
+instance = 0
+
+[windows.panes.patch_inline]
+format = 2
+vibrato = 0.35        # a little wobble
+breath = 0.28         # a touch of baby breathiness
+tract = 1.0
+level = 0.82
+notes_src = "marbles/0/t1"   # random rhythm + scale-quantized pitch
+tract_src = "marbles/0/x3"   # wobble the vocal-tract size → changing character
+# nonsense baby-babble; vox auto-syllabifies and advances one per note
+lyric = "ba ba doo dee goo ga la la mee moo bee boo na na ki ki ya doo ba goo dee da moo la bee"
+
+# ── voice: the cute music-box melody (background) ─────────────────────
+[[windows.panes]]
+module = "voice"
+instance = 0
+
+[windows.panes.patch_inline]
+format = 2
+shape = 0.22          # sine-ish, soft
+sub = 0.35
+lpg = 0.66            # plucky vactrol — music-box bell
+level = 0.55          # sits under the babble
+notes_src = "sequencer/0/t1"
+
+# ── peaks: simple drums — steady kick (t2), stochastic hat (t3) ───────
+[[windows.panes]]
+module = "peaks"
+instance = 0
+
+[windows.panes.patch_inline]
+format = 2
+fn1 = "bass_drum"
+fn2 = "high_hat"
+p1 = [0.5, 0.8, 0.5, 0.5]
+p2 = [0.45, 0.4, 0.5, 0.28]
+level = 0.7
+notes1_src = "marbles/0/t2"   # steady kick pulse
+notes2_src = "marbles/0/t3"   # stochastic hats
+
+# ── the mixer: owns the audio device and the clock ───────────────────
+[[windows.panes]]
+module = "mixer"
+instance = 0
+
+[windows.panes.patch_inline]
+master = 0.9
+
+[[windows.panes]]
+module = "scope"
+instance = 0
