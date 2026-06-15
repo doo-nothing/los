@@ -734,7 +734,9 @@ struct Biquad {
 }
 
 impl Biquad {
-    /// Constant-skirt-gain band-pass (RBJ cookbook): peak gain = Q.
+    /// Unity-peak band-pass (RBJ cookbook, constant 0 dB peak gain): the
+    /// passband peaks at ~1.0 regardless of Q, so per-formant loudness is set
+    /// purely by `FORMANT_AMP`.
     fn set_bandpass(&mut self, cf: f32, bw: f32, sr: f32) {
         let cf = cf.clamp(20.0, sr * 0.45);
         let w0 = std::f32::consts::TAU * cf / sr;
@@ -750,11 +752,11 @@ impl Biquad {
 
     #[inline]
     fn process(&mut self, x: f32) -> f32 {
-        // Direct form I, kept simple and stable for block-rate coefficient
-        // updates (the small state carried across blocks is fine here).
+        // Transposed direct form II (b1 = 0 for this band-pass). Stable across
+        // the block-rate coefficient updates; the carried state is small.
         let y = self.b0 * x + self.z1;
-        self.z1 = self.b2 * x - self.a1 * y + self.z2;
-        self.z2 = -self.a2 * y;
+        self.z1 = -self.a1 * y + self.z2;
+        self.z2 = self.b2 * x - self.a2 * y;
         y
     }
 }
@@ -1005,7 +1007,9 @@ fn audio_thread(state: Arc<Mutex<VoxState>>, instance: usize) -> Result<()> {
                 noise_out = eng.noise_bp.process(eng.noise.next()) * noise_g * eng.env;
             }
 
-            let sample = (voiced_out * 0.9 + noise_out * 0.5) * level;
+            // soft-limit: a sustained formant-centred tone can ring past ±1
+            // at unity band-pass gain, so tame peaks before the mixer.
+            let sample = ((voiced_out * 0.9 + noise_out * 0.5) * level).clamp(-1.0, 1.0);
             for ch in 0..channels {
                 block[frame * channels + ch] = sample;
             }
@@ -1817,7 +1821,9 @@ mod tests {
             last = bp.process(1.0);
         }
         assert!(last.abs() < 0.05, "DC rejected, got {}", last);
-        // a tone at the center frequency sustains a non-trivial amplitude.
+        // a tone at the center frequency settles to the unity (0 dB) peak.
+        // Pinning near 1.0 (not just > 0) guards the transfer function: a
+        // mis-assigned numerator term shows up here as ~0.5 (−6 dB).
         let mut bp2 = Biquad::default();
         bp2.set_bandpass(1000.0, 100.0, sr);
         let mut peak: f32 = 0.0;
@@ -1825,7 +1831,7 @@ mod tests {
             let x = (std::f32::consts::TAU * 1000.0 * n as f32 / sr).sin();
             peak = peak.max(bp2.process(x).abs());
         }
-        assert!(peak > 0.3, "center tone passes, peak {}", peak);
+        assert!((0.9..=1.1).contains(&peak), "unity-peak band-pass, got {peak}");
     }
 
     #[test]
