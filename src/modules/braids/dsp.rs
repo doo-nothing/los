@@ -4079,7 +4079,7 @@ mod tests {
         // a saw at MIDI 60 (~262 Hz) over 96k: ~2.7 cycles per 1024 samples
         let out = render_shape(AnalogShape::Saw, 0, 60 << 7, 1024);
         let zc = zero_crossings(&out);
-        assert!(zc >= 2 && zc <= 8, "saw has a handful of crossings: {zc}");
+        assert!((2..=8).contains(&zc), "saw has a handful of crossings: {zc}");
         assert!(out.iter().any(|&v| v > 8000) && out.iter().any(|&v| v < -8000));
     }
 
@@ -4098,7 +4098,7 @@ mod tests {
         let out = render_shape(AnalogShape::Sine, 0, 60 << 7, 1024);
         assert!(out.iter().all(|&v| (-32768..=32767).contains(&(v as i32))));
         let zc = zero_crossings(&out);
-        assert!(zc >= 2 && zc <= 8, "sine crosses a few times: {zc}");
+        assert!((2..=8).contains(&zc), "sine crosses a few times: {zc}");
     }
 
     #[test]

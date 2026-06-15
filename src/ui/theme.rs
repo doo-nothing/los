@@ -250,23 +250,30 @@ pub fn pitch_color(note: u8) -> Color {
     ];
     let (r, g, b, idx) = WHEEL[(note % 12) as usize];
     if truecolor() {
-        // brightness rises with octave: 0.65 at the bottom → 1.0 up top
-        let f = 0.65 + 0.35 * ((note / 12) as f32 / 10.0).min(1.0);
+        let f = pitch_brightness(note);
         Color::Rgb(
             (r as f32 * f) as u8,
             (g as f32 * f) as u8,
             (b as f32 * f) as u8,
         )
     } else {
+        // the 256 palette is one shade per class — octave brightness only
+        // renders in truecolor (see `truecolor`).
         Color::Indexed(idx)
     }
+}
+
+/// The octave-brightness factor for a pitch: 0.65 at the bottom → 1.0 up
+/// top. Pulled out so the ramp is testable without a truecolor terminal.
+fn pitch_brightness(note: u8) -> f32 {
+    0.65 + 0.35 * ((note / 12) as f32 / 10.0).min(1.0)
 }
 
 /// CV intensity ramp for mod-track cells: value −1..+1 → deep to bright
 /// teal. A different color *family* from pitch, so note tracks and mod
 /// tracks never blur.
 pub fn cv_ramp(value: f32) -> Color {
-    let v = ((value.clamp(-1.0, 1.0) + 1.0) / 2.0).max(0.15);
+    let v = cv_intensity(value);
     if truecolor() {
         Color::Rgb(
             (0x3f as f32 * v) as u8,
@@ -274,8 +281,15 @@ pub fn cv_ramp(value: f32) -> Color {
             (0xb0 as f32 * v) as u8,
         )
     } else {
+        // the 256 palette uses a single CV hue; the ramp is truecolor-only.
         cv()
     }
+}
+
+/// CV ramp intensity for `value` ∈ −1..+1 → 0.15..1.0. Pulled out so the
+/// ramp is testable without a truecolor terminal.
+fn cv_intensity(value: f32) -> f32 {
+    ((value.clamp(-1.0, 1.0) + 1.0) / 2.0).max(0.15)
 }
 
 fn shade(c: Color, f: f32) -> Color {
@@ -505,10 +519,11 @@ mod tests {
     #[test]
     fn pitch_wheel_fixed_class_brighter_octaves() {
         assert_eq!(pitch_color(60), pitch_color(60));
-        // same class, different octave: same family, different brightness
-        let (c3, c5) = (pitch_color(48), pitch_color(72));
-        assert_ne!(format!("{:?}", c3), format!("{:?}", c5));
-        // different classes differ
+        // same class, higher octave is brighter (truecolor ramp; the 256
+        // palette is one shade per class, so assert the ramp math directly
+        // — it's env-independent, unlike the rendered Color).
+        assert!(pitch_brightness(48) < pitch_brightness(72));
+        // different classes differ in either color mode (distinct hue + idx)
         assert_ne!(
             format!("{:?}", pitch_color(60)),
             format!("{:?}", pitch_color(67))
@@ -517,10 +532,10 @@ mod tests {
 
     #[test]
     fn cv_ramp_scales_with_value() {
-        assert_ne!(
-            format!("{:?}", cv_ramp(-1.0)),
-            format!("{:?}", cv_ramp(1.0))
-        );
+        // the ramp brightens with value (truecolor); assert the intensity
+        // math, which holds regardless of the terminal's color support.
+        assert!(cv_intensity(-1.0) < cv_intensity(1.0));
+        assert_eq!(cv_intensity(0.5), cv_intensity(0.5));
         assert_eq!(format!("{:?}", cv_ramp(0.5)), format!("{:?}", cv_ramp(0.5)));
     }
 
