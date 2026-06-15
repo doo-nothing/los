@@ -1,13 +1,11 @@
-# babble-garden.toml — Marbles babbling nonsense through the vox singing
-# voice, over a cute music-box melody and a simple kick/hat groove.
+# babble-garden.toml — a demo of the `vox` singing voice, played by marbles.
 #
-# Marbles is the brain: its stochastic t-gates fire random, scale-quantized
-# notes. t1 triggers the vox voice — each random note advances one nonsense
-# syllable, so it chatters like a happy little creature; t2 is a steady kick,
-# t3 a stochastic hi-hat. Déjà-vu locks the randomness into a repeating
-# groove instead of pure chaos. The melody is a deliberate sequencer track.
-# A marbles CV (x3) wobbles vox's vocal-tract size, so the babble keeps
-# changing character — now squeaky, now round.
+# vox is the star: marbles' steady clock (t2) triggers it, and its four random
+# CVs drive the VOX itself — x1 sweeps the vowel (so it morphs aaa→ooo→eee
+# wordlessly), x2 the vibrato, x3 the vocal-tract size, y the breath. So the
+# voice is constantly, randomly articulating — nonsensical vowel babble.
+# Underneath: a soft rings resonator plays a slow music-box melody (long
+# damping = built-in reverb/space), and peaks gives a light kick/hat groove.
 #
 #   los check  examples/babble-garden.toml
 #   los render examples/babble-garden.toml babble.wav --secs 20 --tail 2
@@ -20,119 +18,124 @@ format = 2
 [[windows]]
 name = "modules"
 
-# ── the sequencer: the transport + the cute music-box melody ──────────
+# ── the sequencer: transport + the soft melody (low, gentle) ──────────
 [[windows.panes]]
 module = "sequencer"
 instance = 0
 
 [windows.panes.patch_inline]
-bpm = 88.0
-playing = false       # los render starts the transport itself
+bpm = 84.0
+playing = false
 lane = ["a", ""]
-lane_len = 2          # a gentle 2-bar phrase that loops
+lane_len = 2
 
-# Track 1 (sequencer/0/t1): the melody — sparse, sweet, C major.
+# Track 1 (sequencer/0/t1): a slow, low music-box phrase (C4 octave).
 [[windows.panes.patch_inline.tracks]]
 length = 32
 swing = 54
 humanize = 1.5
 scale = "major"
-root = 60             # C4
+root = 48             # C3
 steps = [
-  { active = true,  note = 72, velocity = 80 },   # C5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 74, velocity = 70 },   # D5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 76, velocity = 85 },   # E5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 79, velocity = 74 },   # G5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 76, velocity = 80 },   # E5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 74, velocity = 70 },   # D5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 72, velocity = 82 },   # C5
-  { active = false, note = 60, velocity = 0 },
-  { active = false, note = 60, velocity = 0 },
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 69, velocity = 78 },   # A4
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 72, velocity = 72 },   # C5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 74, velocity = 80 },   # D5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 76, velocity = 74 },   # E5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 74, velocity = 78 },   # D5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 72, velocity = 70 },   # C5
-  { active = false, note = 60, velocity = 0 },
-  { active = true,  note = 67, velocity = 76 },   # G4
-  { active = false, note = 60, velocity = 0 },
-  { active = false, note = 60, velocity = 0 },
-  { active = false, note = 60, velocity = 0 },
+  { active = true,  note = 60, velocity = 70 },   # C4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 64, velocity = 64 },   # E4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 67, velocity = 68 },   # G4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 64, velocity = 62 },   # E4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 62, velocity = 66 },   # D4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 65, velocity = 64 },   # F4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 60, velocity = 68 },   # C4
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = true,  note = 55, velocity = 60 },   # G3
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
+  { active = false, note = 48, velocity = 0 },
 ]
 
-# the lane fires this at the bar line: play track 0's pattern, set the tempo
 [[windows.panes.patch_inline.macros]]
 id = "a"
 cmds = [
   { switch_pattern = { track = 0, slot = 0 } },
-  { set_bpm = { bpm = 88.0 } },
+  { set_bpm = { bpm = 84.0 } },
 ]
 
-# ── marbles: the stochastic brain (gates + scale-quantized pitches) ───
+# ── marbles: the stochastic brain — gates + four modulation CVs ───────
 [[windows.panes]]
 module = "marbles"
 instance = 0
 
 [windows.panes.patch_inline]
 format = 2
-t_model = "three_states"   # sparse/medium/dense rhythm states
-t_range = "0.25x"          # relaxed grid (~8th-note pulse)
+t_model = "three_states"
+t_range = "0.25x"          # relaxed ~8th-note pulse
 t_bias = 0.5
 t_jitter = 0.1
-t_pw = 0.4
-x_spread = 0.5
+t_pw = 0.5
+x_spread = 0.85            # wide CV swings → the vowel sweeps the full a…u range
 x_bias = 0.5
-x_steps = 0.9              # quantize CV → notes (not smooth glide)
-x_deja_vu = 0.55           # lock the randomness into a repeating groove
+x_steps = 0.18             # smooth glide → the vowel slides, doesn't jump
+x_deja_vu = 0.1            # fresh random each step (the vowel-mover). NOT ~0.5:
+                           # marbles' mutation prob is (2·d−1)², so d≈0.5 freezes
+                           # the whole X sequence to one constant.
 x_length = 8
-x_scale = "major"          # random pitches stay sweet
-y_spread = 0.4
-y_steps = 0.8
-y_div = "4"
+x_scale = "major"
+y_spread = 0.6
+y_steps = 0.3
+y_div = "2"
 
-# ── vox: the babbling voice (random rhythm + pitch + nonsense lyric) ──
+# ── vox: THE voice. marbles drives every one of its params ────────────
 [[windows.panes]]
 module = "vox"
 instance = 0
 
 [windows.panes.patch_inline]
 format = 2
-vibrato = 0.35        # a little wobble
-breath = 0.28         # a touch of baby breathiness
+vowel = 0.5
+vibrato = 0.3
+breath = 0.25
 tract = 1.0
-level = 0.82
-notes_src = "marbles/0/t1"   # random rhythm + scale-quantized pitch
-tract_src = "marbles/0/x3"   # wobble the vocal-tract size → changing character
-# nonsense baby-babble; vox auto-syllabifies and advances one per note
-lyric = "ba ba doo dee goo ga la la mee moo bee boo na na ki ki ya doo ba goo dee da moo la bee"
+level = 0.95                  # the star — loudest thing in the mix
+notes_src = "marbles/0/t2"    # steady clock keeps it always singing
+vowel_src = "marbles/0/x1"    # ← the demo: marbles morphs the vowel
+vibrato_src = "marbles/0/x2"  # random wobble depth
+tract_src = "marbles/0/x3"    # random vocal-tract size (squeaky ↔ round)
+breath_src = "marbles/0/y"    # random breathiness
+# no lyric on purpose — the vowel comes from x1, so it sweeps continuously
 
-# ── voice: the cute music-box melody (background) ─────────────────────
+# ── rings: the soft, textured melody (mellow resonator + long space) ──
 [[windows.panes]]
-module = "voice"
+module = "rings"
 instance = 0
 
 [windows.panes.patch_inline]
 format = 2
-shape = 0.22          # sine-ish, soft
-sub = 0.35
-lpg = 0.66            # plucky vactrol — music-box bell
-level = 0.55          # sits under the babble
+structure = 0.3       # mellow, few inharmonic partials
+brightness = 0.38     # dark/soft, not shrill
+damping = 0.78        # long resonance — the built-in reverb/space
+position = 0.4
+level = 0.42          # sits softly under the voice
 notes_src = "sequencer/0/t1"
 
-# ── peaks: simple drums — steady kick (t2), stochastic hat (t3) ───────
+# ── peaks: a light kick/hat groove (well under the voice) ─────────────
 [[windows.panes]]
 module = "peaks"
 instance = 0
@@ -141,10 +144,10 @@ instance = 0
 format = 2
 fn1 = "bass_drum"
 fn2 = "high_hat"
-p1 = [0.5, 0.8, 0.5, 0.5]
-p2 = [0.45, 0.4, 0.5, 0.28]
-level = 0.7
-notes1_src = "marbles/0/t2"   # steady kick pulse
+p1 = [0.5, 0.78, 0.5, 0.5]
+p2 = [0.45, 0.35, 0.5, 0.25]
+level = 0.42
+notes1_src = "marbles/0/t1"   # stochastic kick
 notes2_src = "marbles/0/t3"   # stochastic hats
 
 # ── the mixer: owns the audio device and the clock ───────────────────
@@ -153,7 +156,7 @@ module = "mixer"
 instance = 0
 
 [windows.panes.patch_inline]
-master = 0.9
+master = 0.92
 
 [[windows.panes]]
 module = "scope"
