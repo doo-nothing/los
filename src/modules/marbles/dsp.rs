@@ -329,7 +329,6 @@ pub struct LagProcessor {
     ramp_start: f32,
     ramp_value: f32,
     lp_state: f32,
-    previous_phase: f32,
 }
 
 impl LagProcessor {
@@ -338,13 +337,14 @@ impl LagProcessor {
     }
 
     pub fn process(&mut self, value: f32, smoothness: f32, phase: f32) -> f32 {
-        let mut frequency = phase - self.previous_phase;
-        if frequency < 0.0 {
-            frequency += 1.0;
-        }
-        self.previous_phase = phase;
-        frequency *= 0.25;
-        frequency *= semitones_to_ratio(84.0 * (1.0 - smoothness));
+        // The firmware runs this per audio sample with a 0→1 ramp, scaling the
+        // slew rate by the per-sample phase delta. los clocks the output
+        // channel once per musical step with a fixed `phase`, so that raw delta
+        // is 0 after the first call — which froze the one-pole (and every
+        // smoothed CV, `x_steps`/`y_steps` < 0.5). One call here IS one full
+        // step, so advance the slew by a whole phase step (delta = 1); `phase`
+        // is still used for the ramp interpolation below.
+        let mut frequency = 0.25 * semitones_to_ratio(84.0 * (1.0 - smoothness));
         if frequency >= 1.0 {
             frequency = 1.0;
         }
@@ -816,4 +816,22 @@ mod tests {
             assert!(nearest < 0.02, "snapped to a degree: frac {frac}");
         }
     }
+    #[test]
+    fn lag_tracks_varying_input_at_step_rate() {
+        // marbles calls process() once per step with a fixed phase (0.999).
+        // The smoothed output must follow a varying input, not freeze.
+        let mut lag = LagProcessor::default();
+        let inputs = [0.1_f32, 0.9, 0.2, 0.8, 0.3, 0.7, 0.15, 0.85];
+        let mut outs = vec![];
+        for _ in 0..4 {
+            for &v in &inputs {
+                lag.reset_ramp();
+                outs.push(lag.process(v, 0.4, 0.999)); // smoothness 0.4 (steps=0.3)
+            }
+        }
+        let mn = outs.iter().cloned().fold(f32::INFINITY, f32::min);
+        let mx = outs.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+        assert!(mx - mn > 0.2, "lag must track varying input at step rate, range {}", mx - mn);
+    }
+
 }
